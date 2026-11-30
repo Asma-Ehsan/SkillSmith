@@ -9,6 +9,7 @@ import mongoose from "mongoose";
 import path from "node:path";
 import ejs from "ejs";
 import sendMail from "../sendMail";
+import notificationModel from "../models/notificationModel";
 
 //upload course 
 export const uploadCourse = catchAsyncError(async(req: Request, res: Response, next: NextFunction) => {
@@ -179,6 +180,12 @@ export const addQuestion = catchAsyncError(async(req: Request, res: Response, ne
         //add this question to our course content
         courseContent.questions.push(newQuestion);
 
+        await notificationModel.create({
+            userId: req.user?._id.toString(),
+            title: `New Question from ${req.user?.name}`,
+            message: `You have a new question in ${courseContent?.title}`,
+        });
+
         //save the updated course
         await course?.save();
 
@@ -229,7 +236,11 @@ export const addAnswer = catchAsyncError(async(req: Request, res: Response, next
         
         //if the user in req is same as the user in question, it means it is a reply by user on admin's reply and wee need to send notification to the admin dashboard 
         if(req.user?._id === question.user._id) {
-            //create a notification
+             await notificationModel.create({
+            userId: req.user?._id.toString(),
+            title: "New Question Reply Received!",
+            message: `You have a new question reply in ${courseContent.title}`,
+        });
         }
         //if both ids are not same it means reply is by admin and we need to notify the user via mail
         else{
