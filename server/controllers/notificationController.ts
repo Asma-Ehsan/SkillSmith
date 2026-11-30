@@ -29,7 +29,7 @@ export const updateNotification = catchAsyncError(async(req: Request, res: Respo
 
         await notification?.save();
         
-        const notifications = await NotificationModel.find().find().sort({createAt: -1});
+        const notifications = await NotificationModel.find().sort({createAt: -1});
 
         res.status(200).json({
             success: true,
