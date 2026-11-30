@@ -8,7 +8,7 @@ import path from "node:path";
 import sendMail from "../sendMail";
 import { accessTokenOptions, refreshTokenOptions, sendToken } from "../utils/jwt";
 import { redis } from "../utils/redis";
-import { getUserById } from "../services/user.services";
+import { getAllUsersService, getUserById } from "../services/user.services";
 import cloudinary from "cloudinary";
 
 require("dotenv").config();
@@ -352,5 +352,14 @@ export const updateProfilePicture = catchAsyncError(async(req:Request, res:Respo
     return next(new ErrorHandler(error.message, error.http_code || 400));
 
         // return next(new ErrorHandler(error.message, 400));
+    }
+});
+
+// get all users - only for admin
+export const getAllUsers = catchAsyncError(async(req: Request, res: Response, next: NextFunction) => {
+    try {
+        getAllUsersService(res);
+    } catch (error: any) {
+         return next(new ErrorHandler(error.message, 400)) 
     }
 });
