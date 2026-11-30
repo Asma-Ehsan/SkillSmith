@@ -10,7 +10,7 @@ import CourseModel from "../models/courseModel";
 import userModel from "../models/userModel";
 import path from "path";
 import notificationModel from "../models/notificationModel";
-import { newOrder } from "../services/order.services";
+import { getAllOrderService, newOrder } from "../services/order.services";
 
 // create order
 export const createOrder = catchAsyncError(async(req: Request, res: Response, next: NextFunction) => {
@@ -72,6 +72,15 @@ export const createOrder = catchAsyncError(async(req: Request, res: Response, ne
 
         newOrder(data,res, next);
 
+    } catch (error: any) {
+         return next(new ErrorHandler(error.message, 400)) 
+    }
+});
+
+// get all orders - only for admin
+export const getAllOrders = catchAsyncError(async(req: Request, res: Response, next: NextFunction) => {
+    try {
+        getAllOrderService(res);
     } catch (error: any) {
          return next(new ErrorHandler(error.message, 400)) 
     }
